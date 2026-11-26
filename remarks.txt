@@ -1,0 +1,46 @@
+Reconstructed KIM-5 source from the three ROMs, and a corrected version that fixes three of the four known errors plus a new bug found. 
+
+The reconstruction (KIM5.ASM)
+
+It assembles to exactly to the three dumps: $E000 = 007, $E800 = 008, $F000 = 009 (KIM5.BIN has the same checksum as the dumps put together).
+
+Labels come from the pagetable.com sources (PET/TED/AIM-65) where the code is the same as theirs; the rest are new names. All labels are 6 characters or less, like the original assembler's own limit.
+Comments carried over from those sources apply only where the operand matches exactly. My own comments are marked (*).
+The editor is now fully labelled and commented, including the vectors, the line format and every command.
+Two finds in the ROM:
+$F700 holds a relocated copy of Jim Butterfield's Hypertape that nothing calls.
+$F067–$F0FF and $F6E3–$F7FF are leftover bytes.
+
+The known errors, checked by running the original ROM in an emulator problem finding
+Forward branch gets a NOP	Every forward reference is linked through its own operand bytes, so it always takes 3 bytes	Fixed: forward branches take 2 bytes
+* and / give error 13	There is no code for them at all	Fixed: 16-bit multiply and divide
+#<NPIX-1 gives error 18	< and > apply to the first term only, not the whole expression	Fixed: they apply to the whole expression
+
+Also, .DBYTE, .PAGE and .SKIP don't give an error, they are silently ignored.
+
+The corrected version (KIM5FIX.ASM)
+
+Changes, all marked FIX:
+
+Forward branches take 2 bytes. If the earlier reference is too far back, the branch goes on the end of the chain instead.
+* and / work. An overflow, divide by zero or overflow in an equate now gives error 4.
+< and > apply to the whole expression. One behaviour change: #>LABEL+1 now means the high byte of LABEL+1, where the original gave (high byte of LABEL)+1.
+.DBYTE now stores its bytes, high byte first.
+A new bug found: a typed line longer than about 68 characters with a short line number overflowed the line buffer and lost its CR, and the editor then hung. Lines are now limited to 68 characters.
+
+The new code uses the leftover areas and the Hypertape copy. All documented entry points stay where they were: $E000, $E011, $F100, $F103, $F14D, $F617, $F6BA. The image is also split into three 2K files for EPROMs.
+
+Tested in the emulator:
+
+Forward branch chains (near, far and mixed) produce exactly the right bytes, and an out-of-range branch still gives error 17.
+The new expression features give the right values.
+A program that avoids the changed features gives an identical listing and identical bytes on both ROMs.
+All editor commands behave the same on both ROMs.
+
+Files
+
+KIM5.ASM
+KIM5FIX.ASM
+KIM5.BIN
+KIM5FIX.BIN
+KIM5FIX_E000.BIN, KIM5FIX_E800.BIN, KIM5FIX_F000.BIN
