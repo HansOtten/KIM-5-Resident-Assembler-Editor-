@@ -202,7 +202,7 @@ To get it back, load it at `$9000`, start with `5000 G` and press `E`.
 Assemble with [PTASM](https://github.com/HansOtten/ptasm):
 
 ```
-ptasm -65 -b KIM5EDIT2.ASM KIM5EDIT2.BIN
+ptasm -65 -x3 -g1 -s -l "KIM5EDIT2.ASM" "KIM5EDIT2.pap"  "KIM5EDIT2.lst" "KIM5EDIT2.sym"
 ```
 
 For other memory, change the addresses at the top of `KIM5EDIT2.ASM`: the start of the program, the cut and paste buffer and the text. The symbol table takes the space between the program and the cut and paste buffer.
