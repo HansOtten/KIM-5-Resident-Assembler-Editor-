@@ -8,8 +8,7 @@ Write, assemble and run 6502 programs on the KIM-1 itself. KIM5EDIT2 is one prog
 
 - The listing of `L` shows the real values of names that are defined further on. In version 1 these were `**`.
 - `#<NAME` and `#>NAME` can be used before `NAME` is defined. In version 1, `#<` gave error 04 and `#>` could give a wrong value without an error.
-
-[screenshot](KIM-5editorVTv2.jpg) 
+![screenshot](KIM-5editorVTv2.jpg) 
 
 ## Files
 
