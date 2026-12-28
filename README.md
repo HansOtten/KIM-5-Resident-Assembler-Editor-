@@ -4,7 +4,7 @@ A dump of the 3 ROMs on a KIM-5 are converted to source.
 The  Resident Assembler/Editor for the KIM-1 is a family member of the MOS Technology/Commodore assemblers.
 A one pass assembler in 3 ROMs made by MOS Technology.
 Some errors are corrected on the FIX version.
-A;so a version with a full screen editor for a VT100 terminal.
+Also versions with a full screen editor for a VT100 terminal.
 
 ![brochure](KIM-5.png)
 
@@ -31,4 +31,3 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-Made with ❤ by [username](https://github.com/username)
