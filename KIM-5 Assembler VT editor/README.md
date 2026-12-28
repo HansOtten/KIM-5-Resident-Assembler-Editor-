@@ -91,8 +91,8 @@ SYMBOL TABLE
 END OF ASSEMBLY
 ```
 
-`**` is an address that is not known yet at that line. The assembler reads the text once and fills it in later, so the code in memory is complete. A long `.BYTE` line shows only its first and last bytes; `.OPT GEN` shows them all.
-
+`**` is an address that is not known yet at that line. The assembler reads the text once and fills it in later, so the code in memory is complete. A long `.BYTE` line shows only its first and last bytes; `.OPT GEN` shows them all. Note that Version 2 adds a 2 pass assembly to show instead of the '**' the real byte in the code.
+ 
 ## The editor
 
 `^A` means Ctrl-A.
