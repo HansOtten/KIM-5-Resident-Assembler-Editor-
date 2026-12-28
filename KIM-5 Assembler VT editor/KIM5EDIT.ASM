@@ -30,6 +30,7 @@
 ;  Assembling stops before the program is stored in page zero from
 ;  $43, in the stack from $0180 or in $5000-$DFFF.
 ;  After assembling, names that are used but not defined are shown.
+;  #<NAME and #>NAME are allowed when NAME is defined further on.
 ;
 ;  Build: ptasm -65 -b KIM5EDIT.ASM KIM5EDIT.BIN
 ;
@@ -539,6 +540,7 @@ K5NUM   .WORD   0
 ;    the end it goes to K5DONE: no vectors in page zero
 ;    the parts for source from its line editor or tape are gone
 ;    two digits of a line number go into INL, INH in XPACK
+;    #< and #> of a forward reference, see MRKOPC
 ;
 ;  Undefined symbols have bit 7 set in the first name byte and as
 ;  value the address of the last instruction that refers to them.
@@ -1228,14 +1230,35 @@ STOI3   LDA     JOPLEN
 STOI4   LDY     JOPLEN
         INY
         JMP     LSTCOD
-STOI5   LDA     JOPTEM          ;FIX 1: FORWARD BRANCH 2 BYTES
+STOI5   LDA     KLOW            ;< OR > OF A FORWARD REFERENCE?
+        ORA     KHIGH
+        BEQ     STOI8
+        LDA     JOPTYP          ;$0C: IMMEDIATE
+        CMP     #$0C
+        BEQ     STOI8
+        LDY     #$03            ;3 BYTES, A BRANCH 2
+        LDA     JOPTEM
+        CMP     #$0E
+        BNE     STOI7
+        DEY
+STOI7   LDA     #$11            ;ERROR #11, ONLY POSSIBLE AS #< AND #>
+        JMP     ERRCOL
+STOI8   LDA     JOPTEM          ;FIX 1: FORWARD BRANCH 2 BYTES
         CMP     #$0E
         BNE     STOI6
         LDA     #$01
         LDY     #$02
         JMP     LSTERR
-STOI6   LDA     #$01            ;3 BYTES, LIST WITH '**'
+STOI6   LDA     KLOW
+        ORA     KHIGH
+        BNE     STOI9
+        LDA     #$01            ;3 BYTES, LIST WITH '**'
         JMP     ERRL3
+STOI9   LDA     #$01            ;#< OR #>: LIST FIRST, THEN MARK IT
+        LDY     #$03
+        JSR     LSTLIN
+        JSR     MRKOPC
+        JMP     ENDLN
 ;
 ;--------------------------------------------------------------
 ; LSTERR list the line with code A (error), Y bytes,
@@ -1943,6 +1966,8 @@ FIXF2   LDA     FWDLNK          ;TEMP -> INSTRUCTION (*)
         STA     TEMP
         LDA     FWDLNK+1
         STA     TEMP+1
+        JSR     FIXLH           ;#< OR #>?
+        BCS     FIXBR
         LDA     KNVAL           ;ITS ADDRESS AS PC FOR RELADR (*)
         STA     IEXP
         LDA     KNVAL+1
@@ -1991,6 +2016,57 @@ FIXS1   LDA     (TEMP),Y
         DEY
         BNE     FIXS1
         JMP     FIXF1           ;NEXT IN CHAIN (*)
+;
+;MRKOPC  mark the opcode of an immediate instruction with #< or #> of
+;a forward reference, until FIXFWD fills in the value. The marked
+;opcodes have bits 0 and 1 set, no 6502 instruction has that:
+;xxx00000 -> xxx00011, xxx00010 -> xxx00111, xxx01001 -> xxx01011,
+;and bit 4 is set for #>. LTAB+2 is the address of the instruction
+MRKOPC  LDY     #$00
+        LDX     #$03
+        LDA     (LTAB+2),Y
+        LSR     A
+        BCC     MRKO1
+        DEX                     ;xxx01001: $02
+        BNE     MRKO2
+MRKO1   LSR     A
+        BCC     MRKO2
+        LDX     #$05            ;xxx00010: $05
+MRKO2   TXA
+        ORA     (LTAB+2),Y
+        LDX     KHIGH
+        BEQ     MRKO3
+        ORA     #$10
+MRKO3   STA     (LTAB+2),Y
+        RTS
+;
+;FIXLH   a marked instruction at TEMP? No: C=0. Yes: C=1, opcode
+;restored, IEXP+1 = low or high byte of KNVAL
+FIXLH   LDY     #$00
+        LDA     (TEMP),Y
+        AND     #$03
+        CMP     #$03
+        BNE     FIXL3
+        LDX     KNVAL+1         ;#<
+        LDA     (TEMP),Y
+        AND     #$10
+        BEQ     FIXL1
+        LDX     KNVAL           ;#>
+FIXL1   STX     IEXP+1
+        LDA     (TEMP),Y
+        AND     #$0C
+        LSR     A
+        LSR     A
+        TAX
+        LDA     (TEMP),Y
+        AND     #$EF
+        EOR     FIXLT,X
+        STA     (TEMP),Y
+        SEC
+        RTS
+FIXL3   CLC
+        RTS
+FIXLT   .BYTE   $03,$05,$02
 ;
 ;--------------------------------------------------------------
 ; LSTLIN end of a line: A = error (1: forward reference),

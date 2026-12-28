@@ -131,8 +131,8 @@ A line is: `LABEL OPCODE OPERAND ;comment`. Line numbers are not needed.
 - Names have at most 6 characters. `A`, `X`, `Y`, `S` and `P` are reserved.
 - Numbers: `$1F` hexadecimal, `31` decimal, `@17` octal, `%101` binary, `#'A` a character.
 - Expressions with `+ - * /`, from left to right. `*` is the current address. `<` and `>` take the low or high byte of the whole expression.
-- A name that is defined further on can only be used alone: `LDA TEXT,X` is good, `LDA TEXT+1` and `LDA #<TEXT` are not. Then put the definition first.
-- Define page zero names at the top, before you use them.
+- A name that is defined further on can be used alone, `LDA TEXT,X`, or as `LDA #<TEXT` and `LDA #>TEXT`. For all other uses, such as `LDA TEXT+1`, `LDA <TEXT` or `.WORD TEXT`, put the definition first.
+- Define page zero names and constants at the top, before you use them. Otherwise the instruction takes 3 bytes instead of 2: `LDA ZP` becomes absolute, and `LDA #NAME` and `LDA (ZP),Y` get a `NOP` (`$EA`) behind them. `LDA #<TEXT` before `TEXT` also gets this `NOP`.
 - Lower case is allowed. It counts as upper case, except between quotes and in comments.
 - A line has at most 71 characters; what is longer in a comment is not listed.
 
@@ -166,8 +166,8 @@ Names that are used but not defined anywhere do not count as an error. They are 
 |---|---|
 | `$0200`-`$13FF` | free, if you have RAM there |
 | `$2000`-`$4FFF` | free, for programs and texts to load with `^O` |
-| `$5000`-`$780E` | KIM5EDIT: menu, assembler and editor |
-| `$780F`-`$87FF` | symbol table, 510 names |
+| `$5000`-`$788A` | KIM5EDIT: menu, assembler and editor |
+| `$788B`-`$87FF` | symbol table, 494 names |
 | `$8800`-`$8FFF` | cut and paste buffer |
 | `$9000`-`$DFFF` | the text, 20K |
 | `$E000` and up | not used |
@@ -203,5 +203,5 @@ For other memory, change the addresses at the top of `KIM5EDIT.ASM`: the start o
 
 ## Where it comes from
 
-- **KIM-5** is the Resident Assembler/Editor that MOS Technology sold in ROM for the KIM-1 in 1977. The assembler in KIM5EDIT is its assembler part, with errors corrected: forward branches take 2 bytes, `*` and `/` work in expressions, `<` and `>` work on the whole expression, `.DBYTE` works, and lower case in strings is kept. The line editor of KIM-5 is not included.
+- **KIM-5** is the Resident Assembler/Editor that MOS Technology sold in ROM for the KIM-1 in 1977. The assembler in KIM5EDIT is its assembler part, with errors corrected: forward branches take 2 bytes, `*` and `/` work in expressions, `<` and `>` work on the whole expression, `.DBYTE` works, lower case in strings is kept, and `#<` and `#>` work with names that are defined further on. The line editor of KIM-5 is not included.
 - **KIMEDIT** is a general full screen editor for KIM-1 programs. It is also available as a separate source, `KIMEDIT.ASM`. There `^W` asks for an address.
