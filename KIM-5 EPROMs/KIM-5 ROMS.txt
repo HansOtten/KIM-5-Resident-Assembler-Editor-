@@ -1,0 +1,18 @@
+Dumps of KIM-5 Resident Assembler/Editor for KIM-1 Mos Technology Commodore 
+
+Dumps of original KIM-5 2K ROMs
+6540-007 E000 - E7FF
+6540-008 E800 - EFFF	
+6540-009 F000 - F000
+
+Combined to one binary (suitable for KIM-1 Simulator or KIM-1 with ROM/RAM at E000-F7FF
+kim5.bin E000-F7FF 
+
+EPROM dump (4K ROMs) (has valid KIM-1 Reset/NMI/IRQ vectors at high memory) 
+KIM E000  
+KIM F000
+Small changes like jmp to tape dump routine in the ROM (see sources)
+Combined to one binary 
+kim e000-ffff
+
+
