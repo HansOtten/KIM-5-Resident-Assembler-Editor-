@@ -4,6 +4,10 @@ Full screen editor and assembler for the KIM-1
 
 Write, assemble and run 6502 programs on the KIM-1 itself. KIM5EDIT is one program with the full screen editor KIMEDIT and the assembler of KIM-5, the Resident Assembler of MOS Technology (1977). The KIM-5 ROMs are not needed.
 
+[![Watch the video](https://img.youtube.com/vi/2j31Yd3E4R8/hqdefault.jpg)](https://youtu.be/NsbZl0mEC4c)  
+Click on the image above to watch a demo on youtube. 
+
+
 ## Files
 
 | File | What it is |
