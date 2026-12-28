@@ -18,7 +18,7 @@ Also versions with a full screen editor for a VT100 terminal.
 
 - sources of  Resident Assembler/Editor with fixed version
 - binaries as output of assembling the sources
-- the scanned doumenents of the Resident Assembler andEditor
+- the scanned documents of the Resident Assembler andEditor
 
 ### Tech Stack
 
